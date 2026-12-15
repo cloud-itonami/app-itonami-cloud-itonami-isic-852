@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-852
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.secondaryeducationcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-852")
+  (:iri-base "https://itonami.cloud/ns/secondary-education-coordination#")
+
+  (class :secondary-education-coordination/StudentRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/shimei :secondary-education-coordination/rosterNumber :secondary-education-coordination/enrolledGrade :secondary-education-coordination/isVerified :secondary-education-coordination/enrollmentDate])
+    (:invariant "A CoordinationProposal cannot be created unless the referenced StudentRecord has isVerified = true.")
+    (:meaning "Hard check ensuring target student exists and is registered/verified before any proposal is accepted."))
+
+  (class :secondary-education-coordination/CoordinationProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/proposalKind :secondary-education-coordination/effect :secondary-education-coordination/submittedAt :secondary-education-coordination/payloadSummary :secondary-education-coordination/isSafetyConcern])
+    (:invariant "A CoordinationProposal must have effect = ':propose'; any other value causes immediate rejection.")
+    (:meaning "Hard check ensuring only :propose effects are accepted by the governor."))
+
+  (class :secondary-education-coordination/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/decisionOutcome :secondary-education-coordination/governorPhase :secondary-education-coordination/decidedAt :secondary-education-coordination/rationale :secondary-education-coordination/advisorTrustScore])
+    (:invariant "No CoordinationProposal may target any category listed in an active ScopeExclusionRule where isPermanent = true.")
+    (:meaning "Hard check ensuring blocked categories are permanently excluded from all operations."))
+
+  (class :secondary-education-coordination/RolloutPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/phaseNumber :secondary-education-coordination/phaseLabel :secondary-education-coordination/isActive :secondary-education-coordination/activatedAt :secondary-education-coordination/autoCommitEnabled])
+    (:invariant "If a CoordinationProposal has isSafetyConcern = true, the resulting GovernorDecision must have decisionOutcome = 'escalate'.")
+    (:meaning "Ensures safety concerns always escalate regardless of rollout phase."))
+
+  (class :secondary-education-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/eventType :secondary-education-coordination/occurredAt :secondary-education-coordination/actorIdentity :secondary-education-coordination/payloadHash :secondary-education-coordination/isImmutable])
+    (:invariant "A RolloutPhase with phaseNumber N can only be activated after phase N-1 has been activated; no phase may be deactivated once autoCommitEnabl")
+    (:meaning "Ensures rollout phases progress monotonically from 0 to 3."))
+
+  (class :secondary-education-coordination/ScopeExclusionRule
+    (:extends [:kotoba/Resource])
+    (:implements [:secondary-education-coordination/DomainGovernedArtifact])
+    (:primary-key :secondary-education-coordination/entityId)
+    (:required [:secondary-education-coordination/entityId :secondary-education-coordination/excludedCategory :secondary-education-coordination/isPermanent :secondary-education-coordination/enforcedSince :secondary-education-coordination/ruleVersion])
+    (:invariant "An AuditLedgerEntry with isImmutable = true cannot be modified or deleted after creation.")
+    (:meaning "Ensures the audit ledger is append-only and tamper-evident."))
+
+  (relation :secondary-education-coordination/studentProposals
+    (:from :secondary-education-coordination/StudentRecord)
+    (:to :secondary-education-coordination/CoordinationProposal)
+    (:foreign-key :secondary-education-coordination/entityId))
+
+  (relation :secondary-education-coordination/proposalGovernorDecision
+    (:from :secondary-education-coordination/CoordinationProposal)
+    (:to :secondary-education-coordination/GovernorDecision)
+    (:foreign-key :secondary-education-coordination/entityId))
+
+  (relation :secondary-education-coordination/decisionAuditEntries
+    (:from :secondary-education-coordination/GovernorDecision)
+    (:to :secondary-education-coordination/AuditLedgerEntry)
+    (:foreign-key :secondary-education-coordination/entityId))
+
+  (relation :secondary-education-coordination/phaseGovernorDecisions
+    (:from :secondary-education-coordination/RolloutPhase)
+    (:to :secondary-education-coordination/GovernorDecision)
+    (:foreign-key :secondary-education-coordination/entityId))
+
+  (relation :secondary-education-coordination/scopeExclusionAuditEntries
+    (:from :secondary-education-coordination/ScopeExclusionRule)
+    (:to :secondary-education-coordination/AuditLedgerEntry)
+    (:foreign-key :secondary-education-coordination/entityId))
+
+  (action :secondary-education-coordination/submit-coordination-proposal
+    (:target :secondary-education-coordination/CoordinationProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new coordination proposal targeting a student record, restricted to the closed allowlist of proposal kinds with :propose effect."))
+
+  (action :secondary-education-coordination/record-governor-decision
+    (:target :secondary-education-coordination/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the governor's decision (commit, hold, or escalate) on a submitted proposal after running the three HARD checks."))
+
+  (action :secondary-education-coordination/activate-rollout-phase
+    (:target :secondary-education-coordination/RolloutPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the system to a new rollout phase, updating autonomy levels and auto-commit behavior."))
+
+  (action :secondary-education-coordination/append-audit-entry
+    (:target :secondary-education-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit record to the ledger capturing a governance event or state transition."))
+
+  (action :secondary-education-coordination/register-scope-exclusion
+    (:target :secondary-education-coordination/ScopeExclusionRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a permanent, un-overridable scope exclusion rule that blocks a specific category of operations."))
+
+)
