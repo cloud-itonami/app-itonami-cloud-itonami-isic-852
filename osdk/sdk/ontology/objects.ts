@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { CoordinationProposal } from './objects/CoordinationProposal.js';
-export { GovernorDecision } from './objects/GovernorDecision.js';
-export { RolloutPhase } from './objects/RolloutPhase.js';
-export { ScopeExclusionRule } from './objects/ScopeExclusionRule.js';
-export { StudentRecord } from './objects/StudentRecord.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic852ConceptNode } from './objects/Isic852ConceptNode.js';
+export { Isic852CrosswalkEdge } from './objects/Isic852CrosswalkEdge.js';
+export { Isic852Receipt } from './objects/Isic852Receipt.js';
+export { Isic852SchemeEntry } from './objects/Isic852SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';

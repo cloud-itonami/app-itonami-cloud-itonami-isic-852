@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StudentRecord } from './StudentRecord.js';
-import type { GovernorDecision } from './GovernorDecision.js';
+import type { Isic852SchemeEntry } from './Isic852SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CoordinationProposal {
+export namespace Isic852Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effect'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSafetyConcern'
-    | 'payloadSummary'
-    | 'proposalKind'
-    | 'submittedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly decisions: GovernorDecision.ObjectSet;
-    readonly student: $SingleLinkAccessor<StudentRecord>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic852SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,21 +52,9 @@ export namespace CoordinationProposal {
     /**
      *   property status: active
      *
-     *   display name: 'Effect'
-     */
-    readonly effect: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +70,39 @@ export namespace CoordinationProposal {
     /**
      *   property status: active
      *
-     *   display name: 'IsSafetyConcern'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSafetyConcern: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSummary'
+     *   display name: 'ReceiptId'
      */
-    readonly payloadSummary: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ProposalKind'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly proposalKind: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'RootCid'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace CoordinationProposal {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CoordinationProposal, CoordinationProposal.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic852Receipt, Isic852Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoordinationProposal.Props = keyof CoordinationProposal.Props,
-  > = $Osdk.Instance<CoordinationProposal, OPTIONS, K>;
+    K extends keyof Isic852Receipt.Props = keyof Isic852Receipt.Props,
+  > = $Osdk.Instance<Isic852Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CoordinationProposal.Props = keyof CoordinationProposal.Props,
+    K extends keyof Isic852Receipt.Props = keyof Isic852Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CoordinationProposal extends $ObjectTypeDefinition {
+export interface Isic852Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CoordinationProposal';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic852Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CoordinationProposal.ObjectSet;
-    props: CoordinationProposal.Props;
-    linksType: CoordinationProposal.Links;
-    strictProps: CoordinationProposal.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'CoordinationProposal';
-    description: 'An operational proposal submitted by the coordination actor for governor review, restricted to the closed allowlist of :propose effects.';
-    displayName: 'Coordination Proposal';
+    objectSet: Isic852Receipt.ObjectSet;
+    props: Isic852Receipt.Props;
+    linksType: Isic852Receipt.Links;
+    strictProps: Isic852Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic852Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-852.';
+    displayName: 'ISIC-852 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +160,24 @@ export interface CoordinationProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decisions: $ObjectMetadata.Link<GovernorDecision, true>;
-      student: $ObjectMetadata.Link<StudentRecord, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic852SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,21 +187,9 @@ export interface CoordinationProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Effect'
-       */
-      effect: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +205,39 @@ export interface CoordinationProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSafetyConcern'
+       *   display name: 'OntologyVerificationState'
        */
-      isSafetyConcern: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSummary'
+       *   display name: 'ReceiptId'
        */
-      payloadSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalKind'
+       *   display name: 'RepositoryAnchorId'
        */
-      proposalKind: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'RootCid'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface CoordinationProposal extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.CoordinationProposal';
+    rid: 'ri.Isic852Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CoordinationProposal = {
+export const Isic852Receipt = {
   type: 'object',
-  apiName: 'CoordinationProposal',
+  apiName: 'Isic852Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CoordinationProposal',
+    rid: 'ri.Isic852Receipt',
   },
-} satisfies CoordinationProposal & { internalDoNotUseMetadata: { rid: string } } as CoordinationProposal;
+} satisfies Isic852Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic852Receipt;
